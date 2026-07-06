@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Finance Tracker</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;padding:20px}
+.container{max-width:900px;margin:auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+h1{text-align:center}
+label{font-weight:bold}
+input,select,button{width:100%;padding:10px;margin:6px 0 12px;box-sizing:border-box}
+button{background:#2563eb;color:#fff;border:none;border-radius:8px;cursor:pointer}
+button:hover{opacity:.9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#eef5ff;padding:12px;border-radius:8px}
+.progress{height:18px;background:#ddd;border-radius:20px;overflow:hidden}
+.bar{height:100%;background:#2563eb;width:0}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #ddd;padding:8px}
+.action{width:auto;padding:6px 10px;margin:2px}
+.delete{background:#dc2626}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>💰 Personal Finance Tracker</h1>
+
+<label>Monthly Salary</label>
+<input id="salary" type="number" value="12000">
+
+<h3>Add Expense</h3>
+<input id="date" type="date">
+<select id="cat">
+<option>Food</option>
+<option>Travel</option>
+<option>Bills</option>
+<option>Shopping</option>
+<option>Recharge</option>
+<option>Other</option>
+</select>
+
+<input id="amt" type="number" placeholder="Amount">
+<input id="note" placeholder="Note">
+<button onclick="addExpense()">Add Expense</button>
+
+<div class="grid">
+<div class="card">Total Expense<br><b id="exp">₹0</b></div>
+<div class="card">Remaining<br><b id="rem">₹12000</b></div>
+</div>
+
+<p>Expense Usage</p>
+<div class="progress"><div id="bar" class="bar"></div></div>
+
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Category</th>
+<th>Amount</th>
+<th>Note</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="rows"></tbody>
+</table>
+
+</div>
+
+<script>
+let expenses=JSON.parse(localStorage.getItem("expenses")||"[]");
+
+salary.value=localStorage.getItem("salary")||12000;
+
+salary.oninput=function(){
+localStorage.setItem("salary",salary.value);
+render();
+}
+
+function addExpense(){
+const e={
+date:date.value,
+cat:cat.value,
+amt:Number(amt.value||0),
+note:note.value
+};
+
+if(!e.amt)return;
+
+expenses.push(e);
+localStorage.setItem("expenses",JSON.stringify(expenses));
+
+date.value="";
+amt.value="";
+note.value="";
+
+render();
+}
+
+function deleteExpense(i){
+if(confirm("Delete this expense?")){
+expenses.splice(i,1);
+localStorage.setItem("expenses",JSON.stringify(expenses));
+render();
+}
+}
+
+function editExpense(i){
+let e=expenses[i];
+date.value=e.date;
+cat.value=e.cat;
+amt.value=e.amt;
+note.value=e.note;
+expenses.splice(i,1);
+localStorage.setItem("expenses",JSON.stringify(expenses));
+render();
+}
+
+function render(){
+rows.innerHTML="";
+let total=0;
+
+expenses.forEach((e,i)=>{
+total+=e.amt;
+rows.innerHTML+=`
+<tr>
+<td>${e.date}</td>
+<td>${e.cat}</td>
+<td>₹${e.amt}</td>
+<td>${e.note}</td>
+<td>
+<button class="action" onclick="editExpense(${i})">✏</button>
+<button class="action delete" onclick="deleteExpense(${i})">🗑</button>
+</td>
+</tr>`;
+});
+
+const sal=Number(salary.value||0);
+
+exp.innerText="₹"+total;
+rem.innerText="₹"+(sal-total);
+bar.style.width=(sal?Math.min(100,total/sal*100):0)+"%";
+}
+
+render();
+</script>
+
+</body>
+</html>
